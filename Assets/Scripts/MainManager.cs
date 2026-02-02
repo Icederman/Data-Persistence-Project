@@ -3,25 +3,31 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.IO;
 
 public class MainManager : MonoBehaviour
 {
+    public static MainManager Instance;
+
     public Brick BrickPrefab;
     public int LineCount = 6;
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text bestScoreText;
     public GameObject GameOverText;
     
     private bool m_Started = false;
-    private int m_Points;
-    
+    private int currentScore;
+    public int bestScore;
+    public string playerName;
+
     private bool m_GameOver = false;
 
-    
     // Start is called before the first frame update
     void Start()
     {
+        bestScoreText.text = "Best Score:  :0";
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
         
@@ -64,13 +70,62 @@ public class MainManager : MonoBehaviour
 
     void AddPoint(int point)
     {
-        m_Points += point;
-        ScoreText.text = $"Score : {m_Points}";
+        currentScore += point;
+        ScoreText.text = $"Score : {currentScore}";
     }
 
     public void GameOver()
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+        bestScore = currentScore;
+        playerName = GameManager.Instance.playerName;
+        LoadGame();
+        bestScoreText.text = "Best Score : " + playerName + " : " + bestScore;
+        SaveGame();
     }
+
+    [System.Serializable]
+    public class SavedData
+    {
+        public int bestScore;
+        public string playerName;
+    }
+
+
+
+    public void SaveGame()
+    {
+        SavedData data = new SavedData();
+        data.bestScore = bestScore;
+        data.playerName = playerName;
+        string json = JsonUtility.ToJson(data);
+        File.WriteAllText(Application.persistentDataPath + "/savefile.json", json);
+
+
+    }
+
+    public void LoadGame()
+    {
+        string path = Application.persistentDataPath + "/savefile.json";
+
+        if (File.Exists(path))
+        {
+            string json = File.ReadAllText(Application.persistentDataPath + "/savefile.json");
+            SavedData data = JsonUtility.FromJson<SavedData>(json);
+
+            if (data.bestScore >= bestScore)
+            {
+                bestScore = data.bestScore;
+                playerName = data.playerName;
+
+            }
+
+
+        }
+
+
+    }
+
+
 }
