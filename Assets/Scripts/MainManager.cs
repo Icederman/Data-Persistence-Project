@@ -74,12 +74,18 @@ public class MainManager : MonoBehaviour
         ScoreText.text = $"Score : {currentScore}";
     }
 
+    public void BackToMenu()
+    {
+        SceneManager.LoadScene(0);
+    }
+
+
     public void GameOver()
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
         bestScore = currentScore;
-        playerName = GameManager.Instance.playerName;
+        playerName = NameManager.Instance.playerName;
         LoadGame();
         bestScoreText.text = "Best Score : " + playerName + " : " + bestScore;
         SaveGame();
